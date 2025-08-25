@@ -8,10 +8,11 @@
     <OutputType>WinExe</OutputType>
     <RootNamespace>CodeGenerator</RootNamespace>
     <AssemblyName>CodeGenerator</AssemblyName>
-    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
     <Deterministic>true</Deterministic>
+    <TargetFrameworkProfile />
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -76,6 +77,7 @@
       <DependentUpon>Resources.resx</DependentUpon>
       <DesignTime>True</DesignTime>
     </Compile>
+    <None Include="ConnectionSettings.config" />
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
@@ -85,9 +87,6 @@
       <DependentUpon>Settings.settings</DependentUpon>
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
     </Compile>
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\BusinessLayer\BusinessLayer.csproj">
@@ -103,6 +102,33 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="bin\Debug\Images\Reset.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Images\Search32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Images\select32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Images\reset32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Images\clear32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Images\copy32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Images\add32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Images\check32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Images\unchecked32.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="Images\Generate-2-48.png" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

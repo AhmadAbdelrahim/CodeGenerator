@@ -16,10 +16,11 @@ namespace CodeGenerator
         public frmSelectDatabase()
         {
             InitializeComponent();
-            dgvDadabases.DataSource = clsShow.GetDatabasessDetails();
+            dgvDadabases.DataSource = clsShow.GetDatabasesDetails();
         }
         public delegate void SendDatabaseHandler(object sender, string DatabaseName);
         public event SendDatabaseHandler SendDatabaseName;
+
         void SendData()
         {
             SendDatabaseName?.Invoke(this, dgvDadabases.CurrentRow.Cells[0].Value.ToString());
@@ -43,8 +44,6 @@ namespace CodeGenerator
         private void button1_Click(object sender, EventArgs e)
         {
             this.Close();
-        }
-
-       
+        }      
     }
 }

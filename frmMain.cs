@@ -18,12 +18,39 @@ namespace CodeGenerator
         {
             InitializeComponent();
         }
+
+        private void TextBoxEmpty()
+        {
+            if (txtBusiness.Text == "" && txtDataAccess.Text == "")
+            {
+                btClearBusiness.Enabled = false;
+                btClearDataAccess.Enabled = false;
+            }
+            else
+            {
+                btClearDataAccess.Enabled = true;
+                btClearBusiness.Enabled = true;
+            }
+        }
+
+        private void frmMain_Load(object sender, EventArgs e)
+        {
+            //dgvTables.DataSource = null;
+            //dgvColumns.DataSource = null;
+
+            plGenerat2.Visible = false;
+            TextBoxEmpty();
+            groupBox3.Enabled = false;
+            groupBox4.Enabled = false;
+        }
+
         private void btnSearch_Click(object sender, EventArgs e)
         {
             this.Cursor = Cursors.WaitCursor;
 
             if (clsShow.IsDataBaseExist(txtDatabase.Text))
             {
+                plGenerat2.Visible = true;
                 txtFilter.Enabled = true;
                 btnNone.Enabled = true;
                 clsShow.SetConnectionString(txtDatabase.Text);
@@ -31,11 +58,15 @@ namespace CodeGenerator
             }
             else
             {
+                plGenerat2.Visible = false;
+
                 dgvTables.DataSource = null;
                 dgvColumns.DataSource = null;
 
                 plGenerat2.Enabled = false;
+
                 txtFilter.Enabled = false;
+
                 btnNone.Enabled = false;
 
                 ClearSelect();
@@ -43,10 +74,28 @@ namespace CodeGenerator
 
                 txtBusiness.Text = "";
                 txtDataAccess.Text = "";
+
+                MessageBox.Show("Database not found", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
 
             this.Cursor = Cursors.Default;
         }
+        private void btnSelect_Click(object sender, EventArgs e)
+        {
+            frmSelectDatabase frm = new frmSelectDatabase();
+            frm.SendDatabaseName += Frm_SendDatabaseName;
+            frm.ShowDialog();
+        }
+        private void txtFilter_TextChanged(object sender, EventArgs e)
+        {
+            dgvTables.DataSource = clsShow.GetTablesDetailsByName(txtFilter.Text);
+        }
+        private void btnNone_Click(object sender, EventArgs e)
+        {
+            dgvTables.DataSource = clsShow.GetTablesDetails();
+            txtFilter.Text = "";
+        }
+      
         private void ClearSelect()
         {
             cbTableBy_Column1.Items.Clear();
@@ -58,11 +107,14 @@ namespace CodeGenerator
         private void dgvTables_DoubleClick(object sender, EventArgs e)
         {
             SetTableClickSettings();
+            groupBox3.Enabled = true;
+            groupBox4.Enabled = true;
         }
         private void SetTableClickSettings()
         {
             if (dgvTables.Rows.Count == 0)
                 return;
+
             this.Cursor = Cursors.WaitCursor;
 
             plGenerat2.Enabled = true;
@@ -88,55 +140,7 @@ namespace CodeGenerator
             cbExistBy_Column1.Items.Remove(cbExistBy_Column1.Items[0]);
             cbExistBy_Column2.Items.Remove(cbExistBy_Column2.Items[0]);
         }
-        private void btnAddTable_Click(object sender, EventArgs e)
-        {
-            if (cbTableBy_Column1.SelectedIndex != -1)
-            {
-                dgvTableBy.Rows.Add(cbTableBy_Column1.SelectedItem);
-                cbTableBy_Column1.Items.Remove(cbTableBy_Column1.SelectedItem);
-            }
-        }
-        private void btnAddIsExist_Click(object sender, EventArgs e)
-        {
-            if (cbExistBy_Column1.SelectedIndex != -1 && cbExistBy_Column2.SelectedIndex != -1)
-            {
-                if (cbExistBy_Column1.SelectedItem == cbExistBy_Column2.SelectedItem)
-                    erIsExitsby.SetError(cbExistBy_Column1, "**Column1 can't equal Column2.");
-                else if (IsRowsExist(cbExistBy_Column1.SelectedItem, cbExistBy_Column2.SelectedItem))
-                    erIsExitsby.SetError(cbExistBy_Column1, "This row is already exist.");
-                else
-                {
-                    erIsExitsby.SetError(cbExistBy_Column1, "");
-                    dgvIsExistBy.Rows.Add(cbExistBy_Column1.SelectedItem, cbExistBy_Column2.SelectedItem);
-                    ResetIsExistsComboBoxs();
-                }
-
-               
-            }
-            else
-            {
-                object SelectedItem;
-                if (cbExistBy_Column1.SelectedIndex != -1)
-                    SelectedItem = cbExistBy_Column1.SelectedItem;
-                else
-                    SelectedItem = cbExistBy_Column2.SelectedItem;
-
-                if (!IsRowsExist(SelectedItem))
-                {
-                    dgvIsExistBy.Rows.Add(SelectedItem);
-                    erIsExitsby.SetError(cbExistBy_Column1, "");
-                    ResetIsExistsComboBoxs();
-                }
-                else
-                {
-                    erIsExitsby.SetError(cbExistBy_Column1, "This row is already exist.");
-                }
-                    
-
-
-            }
-            
-        } 
+     
         void ResetIsExistsComboBoxs()
         {
             cbExistBy_Column1.SelectedIndex = -1;
@@ -164,12 +168,46 @@ namespace CodeGenerator
         private void tsmiSelect_Click(object sender, EventArgs e)
         {
             SetTableClickSettings();
+            groupBox3.Enabled = true;
+            groupBox4.Enabled = true;
         }
-        private void btnGenerate_Click(object sender, EventArgs e)
+
+        private void rbtnFirstTime_CheckedChanged(object sender, EventArgs e)
+        {
+            if (rbtnFirstTime.Checked)
+            {
+                btnCheckAll.Enabled = true;
+                btnUncheckAll.Enabled = true;            
+
+                foreach (CheckBox C in groupBox2.Controls)
+                {
+                    C.Checked = true;
+                }
+            }
+        }
+        private void rbtnAddNewMethods_CheckedChanged(object sender, EventArgs e)
+        {
+            if (rbtnAddNewMethods.Checked)
+            {
+                btnCheckAll.Enabled = false;
+                btnUncheckAll.Enabled = false;
+                
+                foreach (CheckBox C in groupBox2.Controls)
+                {
+                    C.Checked = false;
+                }
+            }
+        }
+
+        private void CheckingRadioButtons()
         {
             string TableName = dgvTables.CurrentRow.Cells[0].Value.ToString();
             txtBusiness.Text = "";
             txtDataAccess.Text = "";
+            string Code = "";
+
+            gbGetTableBy.Enabled = false;
+
 
             if (rbtnFirstTime.Checked)
             {
@@ -188,8 +226,6 @@ namespace CodeGenerator
                 txtBusiness.Text += clsGetCode.GetBussinessEditCode(TableName);
             }
 
-            
-            string Code = "";
             if (chkDelete.Checked)
             {
                 Code = clsGetCode.DeleteCode(TableName);
@@ -204,11 +240,10 @@ namespace CodeGenerator
                 txtDataAccess.Text += Code;
                 txtBusiness.Text += clsGetCode.GetAnotherBussinessFunctionCode(Code, TableName);
                 Code = "";
-
             }
-            
+
             if (chkGetTableByID.Checked)
-            {
+            {             
                 Code = clsGetCode.GetTableByColumnCode(TableName, (dgvColumns.DataSource as DataTable).Rows[0]["COLUMN_NAME"].ToString());
                 txtDataAccess.Text += Code;
                 txtBusiness.Text += clsGetCode.GetAnotherBussinessFunctionCode(Code, TableName);
@@ -223,7 +258,6 @@ namespace CodeGenerator
                 txtBusiness.Text += clsGetCode.GetAnotherBussinessFunctionCode(Code, TableName);
                 Code = "";
             }
-            
             GenerateIsExistBy(TableName);
         }
         private bool GenerateTableBy(string TableName)
@@ -253,7 +287,6 @@ namespace CodeGenerator
                 {
                     Code = clsGetCode.IsExistByTwoColumnCode(TableName, Row.Cells["IsExistBy_Column1"].Value.ToString(), Row.Cells["IsExistBy_Column2"].Value.ToString());
                 }
-                
 
                 txtDataAccess.Text += Code;
                 txtBusiness.Text += clsGetCode.GetAnotherBussinessFunctionCode(Code, TableName);
@@ -262,6 +295,57 @@ namespace CodeGenerator
 
             return false;
         }
+        private void btnCheckAll_Click(object sender, EventArgs e)
+        {
+            foreach (CheckBox C in groupBox2.Controls)
+            {
+                C.Checked = true;
+            }
+        }
+        private void btnUncheckAll_Click(object sender, EventArgs e)
+        {
+            foreach (CheckBox C in groupBox2.Controls)
+            {
+                C.Checked = false;
+            }
+        }
+
+        private void chkGetTableByID_CheckedChanged(object sender, EventArgs e)
+        {
+            if (chkGetTableByID.Checked == true)
+                gbGetTableBy.Enabled = true;
+            else
+                gbGetTableBy.Enabled = false;
+        }
+        private void chkIsExistByID_CheckedChanged(object sender, EventArgs e)
+        {
+            if (chkIsExistByID.Checked == true)
+                gbIsExistBy.Enabled = true;
+            else
+                gbIsExistBy.Enabled = false;
+        }
+
+        private void btnGenerate_Click(object sender, EventArgs e)
+        {
+            CheckingRadioButtons();
+
+            TextBoxEmpty();           
+        }
+
+        private void _CopyText(TextBox textbox)
+        {
+            textbox.SelectAll();
+            textbox.Copy();
+        }
+        private void btnCopyBusinessLayer_Click(object sender, EventArgs e)
+        {
+            _CopyText(txtBusiness);
+        }
+        private void btnCopyDataAccessLayer_Click(object sender, EventArgs e)
+        {
+            _CopyText(txtDataAccess);
+        }
+
         private void tsmiDeleteTableBy_Click(object sender, EventArgs e)
         {
             if (dgvTableBy.SelectedCells.Count != 0)
@@ -295,39 +379,82 @@ namespace CodeGenerator
             erIsExitsby.SetError(cbExistBy_Column1, "");
             ResetIsExistsComboBoxs();
         }
-        private void btnCheckAll_Click(object sender, EventArgs e)
+
+        private void btnAddTable_Click(object sender, EventArgs e)
         {
-            foreach (CheckBox C in plCheckBoxs.Controls)
+            if (cbTableBy_Column1.SelectedIndex != -1)
             {
-                C.Checked = true;
+                dgvTableBy.Rows.Add(cbTableBy_Column1.SelectedItem);
+                cbTableBy_Column1.Items.Remove(cbTableBy_Column1.SelectedItem);
             }
         }
-        private void btnUncheckAll_Click(object sender, EventArgs e)
+        private void btnAddIsExist_Click(object sender, EventArgs e)
         {
-            foreach (CheckBox C in plCheckBoxs.Controls)
+            if (cbExistBy_Column1.SelectedIndex != -1 && cbExistBy_Column2.SelectedIndex != -1)
             {
-                C.Checked = false;
+                if (cbExistBy_Column1.SelectedItem == cbExistBy_Column2.SelectedItem)
+                    erIsExitsby.SetError(cbExistBy_Column1, "**Column1 can't equal Column2.");
+
+                else if (IsRowsExist(cbExistBy_Column1.SelectedItem, cbExistBy_Column2.SelectedItem))
+                    erIsExitsby.SetError(cbExistBy_Column1, "This row is already exist.");
+
+                else
+                {
+                    erIsExitsby.SetError(cbExistBy_Column1, "");
+                    dgvIsExistBy.Rows.Add(cbExistBy_Column1.SelectedItem, cbExistBy_Column2.SelectedItem);
+                    ResetIsExistsComboBoxs();
+                }
+            }
+            else
+            {
+                object SelectedItem;
+
+                if (cbExistBy_Column1.SelectedIndex != -1)
+                    SelectedItem = cbExistBy_Column1.SelectedItem;
+
+                else
+                    SelectedItem = cbExistBy_Column2.SelectedItem;
+
+                if (!IsRowsExist(SelectedItem))
+                {
+                    dgvIsExistBy.Rows.Add(SelectedItem);
+                    erIsExitsby.SetError(cbExistBy_Column1, "");
+                    ResetIsExistsComboBoxs();
+                }
+                else
+                {
+                    erIsExitsby.SetError(cbExistBy_Column1, "This row is already exist.");
+                }
             }
         }
-        private void txtFilter_TextChanged(object sender, EventArgs e)
-        {
-            dgvTables.DataSource = clsShow.GetTablesDetailsByName(txtFilter.Text);
-        }
-        private void btnNone_Click(object sender, EventArgs e)
-        {
-            dgvTables.DataSource = clsShow.GetTablesDetails();
-            txtFilter.Text = "";
-        }
-        private void btnSelect_Click(object sender, EventArgs e)
-        {
-            frmSelectDatabase frm = new frmSelectDatabase();
-            frm.SendDatabaseName += Frm_SendDatabaseName;
-            frm.ShowDialog();
-        }
+
         private void Frm_SendDatabaseName(object sender, string DatabaseName)
         {
             txtDatabase.Text = DatabaseName;
             btnSearch.PerformClick();
+        }
+
+        private void btClearBusiness_Click(object sender, EventArgs e)
+        {
+            txtBusiness.Clear();
+            btClearBusiness.Enabled = false;
+        }
+
+        private void btClearDataAccess_Click(object sender, EventArgs e)
+        {
+            txtDataAccess.Clear();
+            btClearDataAccess.Enabled = false;           
+        }
+
+        private void btnResetAll_Click(object sender, EventArgs e)
+        {
+            txtDatabase.Text = "";
+            dgvTables.DataSource = null;
+            dgvColumns.DataSource = null;
+            plGenerat2.Visible = false;
+            txtBusiness.Text = "";
+            txtDataAccess.Text = "";
+
         }
     }
 }
