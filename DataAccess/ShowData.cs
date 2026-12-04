@@ -9,12 +9,11 @@ using System.Threading.Tasks;
 namespace DataAccess
 {
     public class clsShowData
-    {
-        //
+    {        
         public static DataTable GetDatabasessDetails()
         {
 
-            SqlConnection Connection = new SqlConnection($"Server=.;Database=master;User Id=sa;Password=sa123456;");
+            SqlConnection Connection = new SqlConnection($"Server=.;Database=master;Integrated Security=True;");
 
             string query = @"SELECT name as Name , crdate FROM sys.sysdatabases where dbid > 4;";
 
@@ -143,7 +142,7 @@ namespace DataAccess
         }
         static public bool IsDataBaseExist(string Name)
         {
-            SqlConnection Connection = new SqlConnection("Server=.;Database=master;User Id=sa;Password=sa123456;");
+            SqlConnection Connection = new SqlConnection("Server=.;Database=master;Integrated Security=True;");
 
             string query = @"Select IsFound = 1 from sys.sysdatabases where name = @Name;";
 

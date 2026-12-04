@@ -16,7 +16,7 @@ namespace CodeGenerator
         public frmSelectDatabase()
         {
             InitializeComponent();
-            dgvDadabases.DataSource = clsShow.GetDatabasesDetails();
+            dgvDadabases.DataSource = clsShow.GetDatabasessDetails();
         }
         public delegate void SendDatabaseHandler(object sender, string DatabaseName);
         public event SendDatabaseHandler SendDatabaseName;
